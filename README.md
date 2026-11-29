@@ -13,3 +13,11 @@ $ npm run dev
 # minifies and outputs into /dist
 $ npm run build
 ```
+## Custom word lists (this fork)
+Word lists are kept as CSV files in `data/` and loaded into `src/wordData.js` with:
+```bash
+node scripts/import-csv.mjs verbs data/verbs-lessons-1-25.csv
+```
+CSV columns are `word,type,english,alt_spellings,notes`. Write furigana in brackets after each kanji, e.g. `食[た]べる`. Verb types are `u`, `ru`, `irv`; adjective types are `i`, `na`, `ira`.
+Verbs that should never be asked in certain forms (e.g. できる) are listed in `SKIPPED_CONJUGATIONS` in `src/main.js`.
+The original upstream word list is kept in `data/backup/wordData.original.js`.

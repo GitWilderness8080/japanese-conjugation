@@ -1200,9 +1200,25 @@ function getConjugation(
 	);
 }
 
+// Verbs (by hiragana dictionary form) whose listed conjugation types are not natural Japanese, so they are never asked.
+const SKIPPED_CONJUGATIONS = Object.freeze({
+	// わかる does not have a potential form
+	わかる: [CONJUGATION_TYPES.potential],
+	// できる is already a potential verb; these forms are not used
+	できる: [
+		CONJUGATION_TYPES.potential,
+		CONJUGATION_TYPES.passive,
+		CONJUGATION_TYPES.causative,
+		CONJUGATION_TYPES.causativePassive,
+		CONJUGATION_TYPES.volitional,
+		CONJUGATION_TYPES.imperative,
+	],
+});
+
 function getAllConjugations(wordJSON) {
 	const allConjugations = [];
 	const partOfSpeech = getPartOfSpeech(wordJSON);
+	const skipped = new Set(SKIPPED_CONJUGATIONS[toHiragana(wordJSON.kanji)] ?? []);
 
 	// Get all valid spellings for the base word
 	// For example ["あがる", "上がる", "上る"]
@@ -1223,13 +1239,14 @@ function getAllConjugations(wordJSON) {
 	];
 
 	if (partOfSpeech === PARTS_OF_SPEECH.verb) {
-		typesWithStandardVariations.push(CONJUGATION_TYPES.passive);
-		typesWithStandardVariations.push(CONJUGATION_TYPES.causative);
-		typesWithStandardVariations.push(CONJUGATION_TYPES.causativePassive);
-		// わかる does not have a potential form
-		if (toHiragana(wordJSON.kanji) !== "わかる") {
-			typesWithStandardVariations.push(CONJUGATION_TYPES.potential);
-		}
+		[
+			CONJUGATION_TYPES.passive,
+			CONJUGATION_TYPES.causative,
+			CONJUGATION_TYPES.causativePassive,
+			CONJUGATION_TYPES.potential,
+		].forEach((type) => {
+			if (!skipped.has(type)) typesWithStandardVariations.push(type);
+		});
 	}
 
 	typesWithStandardVariations.forEach((conjugationType) => {
@@ -1245,7 +1262,7 @@ function getAllConjugations(wordJSON) {
 
 	if (partOfSpeech === PARTS_OF_SPEECH.verb) {
 		// te
-		allConjugations.push(
+		if (!skipped.has(CONJUGATION_TYPES.te)) allConjugations.push(
 			getConjugation(
 				wordJSON,
 				partOfSpeech,
@@ -1256,7 +1273,7 @@ function getAllConjugations(wordJSON) {
 			)
 		);
 		// volitional
-		[true, false].forEach((polite) => {
+		if (!skipped.has(CONJUGATION_TYPES.volitional)) [true, false].forEach((polite) => {
 			allConjugations.push(
 				getConjugation(
 					wordJSON,
@@ -1269,7 +1286,7 @@ function getAllConjugations(wordJSON) {
 			);
 		});
 		// imperative
-		allConjugations.push(
+		if (!skipped.has(CONJUGATION_TYPES.imperative)) allConjugations.push(
 			getConjugation(
 				wordJSON,
 				partOfSpeech,
