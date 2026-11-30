@@ -17,7 +17,7 @@ import {
 	calculateMaxScoreIndex,
 	convertMaxScoreObjectsToV2,
 } from "./settingManagement.js";
-import { wordData } from "./wordData.js";
+import { wordData, wordSources } from "./wordData.js";
 import { CONJUGATION_TYPES, PARTS_OF_SPEECH } from "./constants.js";
 import { toggleDisplayNone, toggleBackgroundNone } from "./utils.js";
 
@@ -1637,7 +1637,37 @@ export class MaxScoreObject {
 	}
 }
 
+// Shows which word list file each category was loaded from, e.g.
+// V: Lesson-1-25 (29/11/26), A: original (no change), N: Not Loaded
+function renderDataSourceLabels() {
+	const el = document.getElementById("data-source-text");
+	if (!el) return;
+	const formatDate = (iso) => {
+		const [y, mo, d] = iso.split("-");
+		return `${d}/${mo}/${y.slice(-2)}`;
+	};
+	const categories = [
+		["V", "verbs"],
+		["A", "adjectives"],
+		["N", "nouns"],
+	];
+	el.replaceChildren(
+		...categories.map(([letter, key], i) => {
+			const src = wordSources?.[key];
+			let text;
+			if (!wordData[key]?.length) text = "Not Loaded";
+			else if (!src || !src.updated) text = `${src?.name ?? "original"} (no change)`;
+			else text = `${src.name} (${formatDate(src.updated)})`;
+			const span = document.createElement("span");
+			span.className = "data-source-item";
+			span.textContent = `${letter}: ${text}${i < categories.length - 1 ? "," : ""}`;
+			return span;
+		})
+	);
+}
+
 function initApp() {
+	renderDataSourceLabels();
 	new ConjugationApp(wordData);
 }
 

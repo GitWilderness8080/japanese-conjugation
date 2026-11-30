@@ -313,6 +313,24 @@ button:disabled {
 	color: rgb(135, 135, 135);
 }
 
+#data-source-cell {
+	vertical-align: top;
+	text-align: left;
+}
+
+#data-source-text {
+	font-size: 0.42rem;
+	line-height: 1.35;
+	color: var(--whiteTextColor);
+	opacity: 0.55;
+}
+
+.data-source-item {
+	display: inline-block;
+	white-space: nowrap;
+	margin-right: 0.3em;
+}
+
 #press-any-key-text {
 	margin: 0;
 	font-size: 0.64rem;
