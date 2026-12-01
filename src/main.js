@@ -536,6 +536,15 @@ function irregularAdjectiveConjugation(
 ) {
 	if (hiraganaAdjective == "いい") {
 		return iiConjugation(affirmative, polite, conjugationType);
+	} else if (hiraganaAdjective == "よい" || hiraganaAdjective == "良い") {
+		// 良い (よい) conjugates like いい, and its plain present よい/良い is also accepted
+		const conjugations = [].concat(
+			iiConjugation(affirmative, polite, conjugationType)
+		);
+		if (conjugationType === CONJUGATION_TYPES.present && affirmative) {
+			conjugations.push(polite ? "よいです" : "よい");
+		}
+		return conjugations;
 	} else if (hiraganaAdjective == "かっこいい") {
 		let conjugations = [].concat(
 			iiConjugation(affirmative, polite, conjugationType)
